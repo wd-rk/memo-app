@@ -21,8 +21,39 @@ document.addEventListener('DOMContentLoaded', () => {
         localStorage.setItem('theme', newTheme);
     });
 
+    // Save to LocalStorage
+    function saveTodos() {
+        const todos = [];
+        const rows = document.querySelectorAll('.todo-row');
+        rows.forEach(row => {
+            const text = row.querySelector('.todo-text').value;
+            const date = row.querySelector('.todo-date').value;
+            const completed = row.querySelector('.todo-check').checked;
+            todos.push({ text, date, completed });
+        });
+        localStorage.setItem('todos', JSON.stringify(todos));
+    }
+
+    // Load from LocalStorage
+    function loadTodos() {
+        const saved = localStorage.getItem('todos');
+        if (!saved) return false;
+        try {
+            const todos = JSON.parse(saved);
+            if (!Array.isArray(todos) || todos.length === 0) return false;
+
+            todos.forEach(todo => {
+                createRow(todo.text, todo.date, todo.completed);
+            });
+            return true;
+        } catch (e) {
+            console.error('Failed to load todos:', e);
+            return false;
+        }
+    }
+
     // Function to add a new row
-    function createRow(text = '', date = '') {
+    function createRow(text = '', date = '', completed = false) {
         const clone = template.content.cloneNode(true);
         const row = clone.querySelector('.todo-row');
         const deleteBtn = clone.querySelector('.btn-delete');
@@ -31,8 +62,54 @@ document.addEventListener('DOMContentLoaded', () => {
         const dateInput = clone.querySelector('.todo-date');
 
         // Initial values
-        if (text) textInput.value = text;
-        if (date) dateInput.value = date;
+        textInput.value = text;
+        dateInput.value = date;
+        checkbox.checked = completed;
+        if (completed) {
+            row.classList.add('completed');
+        }
+
+        // Function to update status based on date
+        function updateStatus() {
+            const inputDateVal = dateInput.value;
+            // Reset classes
+            row.classList.remove('status-warning-2', 'status-warning-1', 'status-expired');
+
+            if (!inputDateVal) return; // No date set
+
+            const targetDate = new Date(inputDateVal);
+            targetDate.setHours(0, 0, 0, 0);
+
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            // Calculate difference in days
+            const diffTime = targetDate - today;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+            if (diffDays < 0) {
+                // Expired
+                row.classList.add('status-expired');
+            } else if (diffDays <= 1) {
+                // Today or Tomorrow (Remaining <= 1 day)
+                row.classList.add('status-warning-1');
+            } else if (diffDays === 2) {
+                // Day after tomorrow (Remaining 2 days)
+                row.classList.add('status-warning-2');
+            }
+        }
+
+        // Initialize status
+        updateStatus();
+
+        // Listen for date changes
+        dateInput.addEventListener('change', () => {
+            updateStatus();
+            saveTodos();
+        });
+
+        // Listen for text changes
+        textInput.addEventListener('input', saveTodos);
 
         // Delete functionality
         deleteBtn.addEventListener('click', () => {
@@ -40,6 +117,7 @@ document.addEventListener('DOMContentLoaded', () => {
             row.style.transform = 'translateY(-10px)';
             setTimeout(() => {
                 row.remove();
+                saveTodos();
             }, 200);
         });
 
@@ -50,6 +128,7 @@ document.addEventListener('DOMContentLoaded', () => {
             } else {
                 row.classList.remove('completed');
             }
+            saveTodos();
         });
 
         // Add animation class
@@ -68,8 +147,11 @@ document.addEventListener('DOMContentLoaded', () => {
     // Add event listener to main add button
     addButton.addEventListener('click', () => {
         createRow();
+        saveTodos();
     });
 
-    // Initialize with one row
-    createRow();
+    // Initialize with data or empty row
+    if (!loadTodos()) {
+        createRow();
+    }
 });

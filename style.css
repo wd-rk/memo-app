@@ -16,6 +16,14 @@
     --input-bg: #111827;
     --hover-bg: #374151;
 
+    /* Status Colors (Dark Mode) */
+    --status-warning-2-bg: #431407;
+    --status-warning-2-border: #9a3412;
+    --status-warning-1-bg: #7c2d12;
+    --status-warning-1-border: #ea580c;
+    --status-expired-bg: #7f1d1d;
+    --status-expired-border: #dc2626;
+
     --radius: 12px;
     --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -1px rgba(0, 0, 0, 0.3);
 }
@@ -33,6 +41,14 @@
     --input-bg: #f9fafb;
     --hover-bg: #f9fafb;
     /* Row hover color slightly different or same as input */
+
+    /* Status Colors (Light Mode) */
+    --status-warning-2-bg: #fff7ed;
+    --status-warning-2-border: #fdba74;
+    --status-warning-1-bg: #ffedd5;
+    --status-warning-1-border: #f97316;
+    --status-expired-bg: #fef2f2;
+    --status-expired-border: #ef4444;
 
     --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
 }
@@ -141,7 +157,7 @@ h1 {
     align-items: center;
     gap: 12px;
     padding: 12px;
-    background: var(--card-bg);
+    background: rgba(0, 0, 0, 0.2);
     border: 1px solid var(--border-color);
     border-radius: 8px;
     transition: all 0.2s ease;
@@ -150,6 +166,28 @@ h1 {
 .todo-row:hover {
     border-color: var(--primary);
 }
+
+/* Status Styles */
+.todo-row.status-warning-2 {
+    background-color: var(--status-warning-2-bg);
+    border-color: var(--status-warning-2-border);
+}
+
+.todo-row.status-warning-1 {
+    background-color: var(--status-warning-1-bg);
+    border-color: var(--status-warning-1-border);
+    border-width: 1px;
+    /* 枠線を少し強調するなら2pxでも良いがデザインバランス考慮し1px+色変更 */
+    box-shadow: 0 0 0 1px var(--status-warning-1-border) inset;
+    /* ボーダーの代わりに内側シャドウで太さを表現 */
+}
+
+.todo-row.status-expired {
+    background-color: var(--status-expired-bg);
+    border-color: var(--status-expired-border);
+    box-shadow: 0 0 0 1px var(--status-expired-border) inset;
+}
+
 
 /* Checkbox Styling */
 .checkbox-wrapper {
